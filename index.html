@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKET-FGX - AI Character Generator（完全ローカル完結型）</title>
+    <link rel="icon" type="image/png" href="SKET-FGX-ICON.png">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --accent: #2b6cb0;
+            --cta: #28a745;
+            --cta-sub: #1e7e34;
+            --vector-btn: #0066cc;
+            --text: #2d3748;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            line-height: 1.7;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .header-logo {
+            width: 120px;
+            height: auto;
+            object-fit: contain;
+            display: inline-block;
+        }
+        header h1 {
+            font-size: 2.8rem;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+        }
+        header .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+        header .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            margin-top: 10px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: -30px auto 40px auto;
+            background: #fff;
+            padding: 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        /* ヒーローセクション（2カラム化） */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 4rem;
+        }
+        .hero-screenshot {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 50px;
+            font-size: 1.8rem;
+        }
+        h2:first-of-type {
+            margin-top: 0;
+        }
+        h3 {
+            color: var(--primary);
+            font-size: 1.25rem;
+            margin-top: 25px;
+        }
+        p {
+            margin-bottom: 20px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+        .feature-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--secondary);
+            padding: 25px;
+            border-radius: 6px;
+        }
+        .feature-card h3 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        ul, ol {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .highlight-box {
+            background: #edf2f7;
+            border: 1px solid #cbd5e0;
+            border-left: 5px solid var(--primary);
+            padding: 25px;
+            border-radius: 6px;
+            margin: 25px 0;
+        }
+        .highlight-box h3 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .warning-box {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-left: 5px solid #e53e3e;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+        .warning-box h4 {
+            color: #c53030;
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        /* 画面ギャラリー＆サンプルギャラリーセクション */
+        .gallery-section {
+            margin: 5rem 0;
+            text-align: center;
+        }
+        .gallery-section h2 {
+            border-bottom: none;
+            margin-bottom: 0.5rem;
+        }
+        .gallery-sub {
+            color: #718096;
+            margin-bottom: 2.5rem;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            text-align: left;
+        }
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            text-align: left;
+        }
+        .gallery-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .gallery-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sample-card img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .gallery-card .caption {
+            padding: 1rem 1.2rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .disclaimer-box {
+            background: #fffaf0;
+            border: 1px solid #feebc8;
+            border-left: 5px solid #dd6b20;
+            padding: 25px;
+            border-radius: 6px;
+            margin-top: 30px;
+            font-size: 0.95rem;
+        }
+        .disclaimer-box h3 {
+            color: #c05621;
+            margin-top: 0;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .cta-section {
+            text-align: center;
+            margin-top: 50px;
+            padding: 40px;
+            background: linear-gradient(135deg, #f4f7f6, #e9ecef);
+            border-radius: 8px;
+        }
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .btn {
+            display: inline-block;
+            color: #fff;
+            padding: 15px 24px;
+            font-size: 1.05rem;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .btn-download {
+            background: var(--cta);
+        }
+        .btn-download:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        .btn-download-sub {
+            background: var(--cta-sub);
+        }
+        .btn-download-sub:hover {
+            background: #155724;
+            transform: translateY(-2px);
+        }
+        .btn-vector {
+            background: var(--vector-btn);
+        }
+        .btn-vector:hover {
+            background: #0052a3;
+            transform: translateY(-2px);
+        }
+        .download-note {
+            max-width: 780px;
+            margin: 20px auto 0 auto;
+            padding: 14px 18px;
+            background: #fff;
+            border: 1px solid #cbd5e0;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            text-align: left;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+        .spec-list {
+            list-style: none;
+            padding: 0;
+        }
+        .spec-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .spec-list strong {
+            display: inline-block;
+            width: 180px;
+            color: var(--primary);
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 20px;
+                margin-top: -20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="SKET-FGX-ICON.png" alt="SKET-FGX アイコン" class="header-logo">
+        <h1>SKET-FGX</h1>
+        <div class="subtitle">AI Character Generator（原画スケッチからのローカル完結型キャラ生成ツール）</div>
+        <div class="badge">シェアウェア（無料試用：画像生成10回まで） / 完全ローカル完結型</div>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. ヒーローセクション -->
+        <section class="hero">
+            <div>
+                <h2>SKET-FGXとは？</h2>
+                <p><strong>SKET-FGX</strong>は、原画スケッチをもとに、画風・構図・髪型・服装などのパラメータを指定してキャラクター画像を生成できる、完全ローカル完結型のデスクトップアプリケーションです。</p>
+                <p>処理はお使いのPC内で完結するため、入力したスケッチ画像や生成データが外部サーバーへ送信されることはありません。画像生成は一般に高性能なPCを必要としますが、本アプリケーションは処理時間に余裕を見ていただければ、一般的なビジネスノートPC（メインメモリ16GB以上）でもご利用いただける設計としています。まずは無料試用版で動作確認のうえ、ぜひライセンスをご検討ください。</p>
+            </div>
+            <div>
+                <img src="SKET-FGX-Open.png" alt="SKET-FGX メイン起動画面" class="hero-screenshot"> <!--[cite: 2] -->
+            </div>
+        </section>
+
+        <h2>SKET-FGXが選ばれる特徴</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>1. 原画スケッチからキャラクターを生成</h3>
+                <p>読み込んだ原画スケッチをベースに、用途や目的に合わせたキャラクター画像を生成できます。起動時にはデフォルトサンプル（<code>サンプル01.png</code>）が自動で読み込まれるため、すぐに操作感を確認できます。</p>
+            </div>
+            <div class="feature-card">
+                <h3>2. 細かな属性指定とランダム Seed 探索</h3>
+                <p>性別、年代、画風、生成範囲、アングル、表情、髪型・髪色、服装などの項目を指定して生成できます。生成履歴の「選択解除」を選び、原画のスケッチを選択することで、新規生成モード（ランダム Seed）に切り替わります。</p>
+            </div>
+            <div class="feature-card">
+                <h3>3. 生成履歴の選択とパラメータ完全復元</h3>
+                <p>生成した画像や Seed（抽選番号のようなもの）、設定パラメータは履歴として保存され、クリックするだけでプレビュー画像・スケッチ・設定値をまとめて復元できます。</p>
+            </div>
+            <div class="feature-card">
+                <h3>4. 背景除去・クリップボードコピー・画像保存</h3>
+                <p>生成画像に対する背景除去処理や、クリップボードコピー、画像保存に対応しています。気に入った仕上がりをすぐに活用できます。</p>
+            </div>
+            <div class="feature-card">
+                <h3>5. プロジェクトの保存・読込（ZIP形式）</h3>
+                <p>原画スケッチ、プレビュー画像、生成パラメータをまとめたプロジェクトファイル（ZIP）の保存・読込に対応しており、後から条件を引き継いで再調整できます。</p>
+            </div>
+            <div class="feature-card">
+                <h3>6. 完全ローカル完結＆無料お試し10回</h3>
+                <p>画像生成・処理はすべてお使いのPC内で完結し、外部送信は行いません。無料試用枠（画像生成10回まで）でお手元の環境での動作をご確認いただけます。ライセンスをご購入頂いた後は無制限に画像生成が可能です。</p>
+            </div>
+        </div>
+
+        <div class="highlight-box">
+            <h3>シード（Seed）とワークフローのポイント</h3>
+            <ul>
+                <li><strong>シード（Seed）とは:</strong> 画像を生成する際の「抽選番号」のようなものです。履歴を選ぶとその時のシード番号が引き継がれるため、雰囲気や構図を活かした微調整や再生成が行えます。</li>
+                <li><strong>プレビューと高精細化:</strong> プレビュー生成で仕上がりを確認し、必要に応じて高精細化を実行できます（起動直後の1回目の画像生成は通常より30%ほど時間がかかります）。</li>
+            </ul>
+        </div>
+
+        <!-- 2. アプリ操作画面ギャラリー -->
+        <section class="gallery-section">
+            <h2>実際の操作画面</h2>
+            <p class="gallery-sub">起動直後の状態から、属性未指定・属性指定での生成結果まで</p>
+            <div class="gallery-grid">
+                <div class="gallery-card">
+                    <img src="SKET-FGX-Open.png" alt="アプリ起動時の画面"> <!--[cite: 2] -->
+                    <div class="caption">1. アプリ起動時（サンプル自動読込状態）</div>
+                </div>
+                <div class="gallery-card">
+                    <img src="SKET-FGX-Result01.png" alt="属性設定をしていない状態での画像生成画面"> <!--[cite: 3] -->
+                    <div class="caption">2. 属性設定なしでの生成例</div>
+                </div>
+                <div class="gallery-card">
+                    <img src="SKET-FGX-Result02.png" alt="属性設定をした状態での画像生成画面"> <!--[cite: 4] -->
+                    <div class="caption">3. 髪型・髪色などの属性設定を反映した生成例</div>
+                </div>
+                <div class="gallery-card">
+                    <img src="SKET-FGX-Result03.png" alt="背景除去を行った画面"> <!--[cite: 4] -->
+                    <div class="caption">4. 背景除去を行った画像例</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. 生成サンプルギャラリー -->
+        <section class="gallery-section">
+            <h2>生成サンプルギャラリー</h2>
+            <p class="gallery-sub">SKET-FGX で生成されたキャラクター画像のサンプル</p>
+            <div class="sample-grid">
+                <div class="gallery-card sample-card">
+                    <img src="sample01.png" alt="生成サンプル01"> <!--[cite: 5] -->
+                    <div class="caption">サンプル 01</div>
+                </div>
+                <div class="gallery-card sample-card">
+                    <img src="sample02.png" alt="生成サンプル02"> <!--[cite: 6] -->
+                    <div class="caption">サンプル 02</div>
+                </div>
+                <div class="gallery-card sample-card">
+                    <img src="sample03.png" alt="生成サンプル03"> <!--[cite: 7] -->
+                    <div class="caption">サンプル 03</div>
+                </div>
+                <div class="gallery-card sample-card">
+                    <img src="sample04.png" alt="生成サンプル04"> <!--[cite: 8] -->
+                    <div class="caption">サンプル 04</div>
+                </div>
+                <div class="gallery-card sample-card">
+                    <img src="sample05.png" alt="生成サンプル05"> <!--[cite: 9] -->
+                    <div class="caption">サンプル 05</div>
+                </div>
+                <div class="gallery-card sample-card">
+                    <img src="sample06.png" alt="生成サンプル06"> <!--[cite: 10] -->
+                    <div class="caption">サンプル 06</div>
+                </div>
+            </div>
+        </section>
+
+        <h2>📦 インストールおよびアンインストール方法</h2>
+        
+        <h3>📥 インストール手順</h3>
+        <p>本ソフトウェアはデータ容量が大きいため、インストーラー本体（<code>SKET-FGX-setup.exe</code>）と分割されたデータファイル（全7アーカイブファイル構成）にて提供しています。インストーラー本体は <code>ReadMe.md</code> および <code>SKET-FGX-data.7z.001</code> と一緒に <code>SKET-FGX-SETUP.zip</code> にまとめられており、分割データファイルは <code>SKET-FGX-data.7z.002</code> 以降となります。</p>
+        <ol>
+            <li><code>SKET-FGX-SETUP.zip</code> と分割された残りのデータファイル（<code>SKET-FGX-data.7z.002</code> 〜 <code>.007</code>）をダウンロードします。</li>
+            <li><code>SKET-FGX-SETUP.zip</code> を解凍し、作成されたフォルダにダウンロードした残りの分割データファイルをすべて移動またはコピーします。</li>
+            <li>同じフォルダ内にある <strong><code>SKET-FGX-setup.exe</code></strong> をダブルクリックして起動し、画面の指示に従ってインストールを進めます。</li>
+            <li>インストール完了後、デスクトップに作成されたショートカット <strong><code>SKET-FGX</code></strong> から起動できます。</li>
+        </ol>
+
+        <div class="warning-box">
+            <h4>⚠️ 分割ファイルの配置・Cドライブ空き容量・処理時間に関するご注意</h4>
+            <ul style="margin-bottom: 0;">
+                <li>分割されたデータファイルと <code>SKET-FGX-setup.exe</code> は、<strong>必ずすべて同じフォルダに配置してから</strong>実行してください。1つでも欠けていたり別フォルダにあったりすると、展開・インストールに失敗します。</li>
+                <li>インストール先をCドライブ以外（Dドライブ等）に指定した場合でも、解凍・展開処理の一時領域として <strong>Cドライブ（<code>%LOCALAPPDATA%\Temp</code> 等）</strong> が使用される場合があります。インストール先ドライブとCドライブの双方に十分な空き容量を確保してください。</li>
+                <li>ファイルサイズが大きいため、展開・インストール完了までに数分〜十数分程度かかることがあります。</li>
+            </ul>
+        </div>
+
+        <h3>🗑️ アンインストール（削除）手順</h3>
+        <ol>
+            <li>実行中の <code>SKET-FGX</code> を終了させます。</li>
+            <li>Windowsの「設定（アプリ ＞ インストールされているアプリ）」またはコントロールパネルの「プログラムと機能」を開きます。</li>
+            <li>一覧から <strong><code>SKET-FGX</code></strong> を選択し、<strong>「アンインストール」</strong> を実行します。プログラム本体やショートカット、関連情報が削除されます。</li>
+        </ol>
+
+        <h2>⚠️ ご利用の前の重要な注意事項</h2>
+        <div class="warning-box">
+            <h4>⚠️ SmartScreen（警告画面）について</h4>
+            <p style="margin-bottom: 0;">初回起動時などにWindowsのセキュリティ画面（SmartScreen等）が表示される場合がありますが、<strong>「詳細情報」</strong>をクリックし、その後に表示される <strong>「実行」</strong> ボタンを選択することで安全にご利用いただけます（画像生成・処理はPC内で完結し、外部送信はありません）。</p>
+        </div>
+
+        <h2>動作環境</h2>
+        <ul class="spec-list">
+            <li><strong>対応OS:</strong> Windows 10 / Windows 11 (64bit)</li>
+            <li><strong>ランタイム:</strong> 不要（.NET 10 ランタイム同梱・自己完結型）</li>
+            <li><strong>推奨メモリ目安:</strong> メインメモリ 16GB 以上（ビジネスノートPC等でも利用可能です）</li>
+            <li><strong>ストレージ容量:</strong> インストール・展開時に十分な空き容量が必要<br>
+                <span class="spec-subnote">※解凍時にCドライブに必要な空き容量：約 10.7GB、インストール先に必要な空き容量：約 10.7GBとなります。
+                </span></li>
+            <li><strong>インターネット:</strong> ライセンス認証時のみ必要（画像生成・処理は完全ローカル完結）</li>
+        </ul>
+
+        <h2>試用制限とライセンスについて</h2>
+        <p>本ソフトウェアはシェアウェアです。インストール後、<strong>無料試用枠【画像生成 10回】</strong>まで機能をお試しいただけます。</p>
+        <p>上限回数に達した後は、ライセンス登録ダイアログより正規ライセンスキーを入力することで、引き続き無制限にご利用いただけます。</p>
+
+        <!-- 免責事項 -->
+        <div class="disclaimer-box">
+            <h3>免責事項・注意事項</h3>
+            <p>1. <strong>生成結果について:</strong> 本ソフトウェアはローカル環境での画像生成・処理を行いますが、生成される画像の品質、表現内容、または特定の用途・目的への適合性を 100% 保証するものではありません。最終的な確認や利用可否の判断は必ず利用者の責任で行ってください。また、シード（抽選番号のようなもの）や属性設定の組み合わせによっては、一部、画像が乱れる場合があります。その場合は、スケッチ画像を選択した状態で、再度画像生成をお試しください。画像によっては背景除去が上手くできない場合もあります。</p>
+            <p>2. <strong>損害に対する責任の否定:</strong> 本ソフトウェアの使用、または使用不能から生じるいかなる損害（データの消失・破損、作業時間の損失、業務の中断、金銭的損害、その他の経済的損失等）についても、制作者は一切の責任を負わないものとします。</p>
+            <p>3. <strong>動作保証および個別サポート:</strong> 本ソフトウェアは「現状のまま（As-Is）」で提供されます。すべてのPC環境やハードウェア構成での動作を保証するものではなく、個別の問い合わせに対する動作保証や個別チューニングの義務を負いません。</p>
+            <p style="margin-bottom: 0;">4. <strong>禁止事項:</strong> 本ソフトウェアの無断転載・再配布・二次配布、およびリバースエンジニアリング（逆コンパイル・逆アセンブル等）を禁じます。</p>
+        </div>
+
+        <div class="cta-section">
+            <h3>今すぐ SKET-FGX (v1.0.0) を試す / 購入する</h3>
+            <p>まずは無料試用版（画像生成10回まで）で、ローカル完結のキャラクター生成をご体験ください。</p>
+
+            <div class="cta-buttons">
+                <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-SETUP.zip" class="btn btn-download">セットアップ一式をダウンロード (.zip)</a>
+                <a href="#" class="btn btn-vector">ライセンスをVectorで購入（準備中）</a>
+            </div>
+
+            <div class="split-downloads">
+                <p class="split-title">分割データファイル（全6ファイル・インストールに必須）</p>
+                <div class="cta-buttons">
+                    <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-data.7z.002" class="btn btn-download-sub">.002</a>
+                    <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-data.7z.003" class="btn btn-download-sub">.003</a>
+                    <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-data.7z.004" class="btn btn-download-sub">.004</a>
+                    <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-data.7z.005" class="btn btn-download-sub">.005</a>
+                    <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-data.7z.006" class="btn btn-download-sub">.006</a>
+                    <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-data.7z.007" class="btn btn-download-sub">.007</a>
+                </div>
+            </div>
+
+            <div class="download-note">
+                <strong>ダウンロード時のご注意：</strong> <code>SKET-FGX-SETUP.zip</code>（中に <code>SKET-FGX-setup.exe</code>・<code>ReadMe.md</code>・<code>SKET-FGX-data.7z.001</code> が入っています）を解凍し、同じフォルダに <code>.002</code> 〜 <code>.007</code> をすべて揃えてからインストーラーを実行してください。
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Feature GateX. All rights reserved. | Contact: <a href="mailto:featuregatex@gmail.com">featuregatex@gmail.com</a></p>
+    </footer>
+
+</body>
+</html>
