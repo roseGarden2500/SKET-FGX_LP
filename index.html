@@ -12,6 +12,8 @@
             --accent: #2b6cb0;
             --cta: #28a745;
             --cta-sub: #1e7e34;
+            --booth-btn: #fc4d50;
+            --booth-btn-hover: #e03b3e;
             --vector-btn: #0066cc;
             --text: #2d3748;
             --bg: #f7fafc;
@@ -262,6 +264,13 @@
             background: #155724;
             transform: translateY(-2px);
         }
+        .btn-booth {
+            background: var(--booth-btn);
+        }
+        .btn-booth:hover {
+            background: var(--booth-btn-hover);
+            transform: translateY(-2px);
+        }
         .btn-vector {
             background: var(--vector-btn);
         }
@@ -331,7 +340,7 @@
                 <p>処理はお使いのPC内で完結するため、入力したスケッチ画像や生成データが外部サーバーへ送信されることはありません。画像生成は一般に高性能なPCを必要としますが、本アプリケーションは処理時間に余裕を見ていただければ、一般的なビジネスノートPC（メインメモリ16GB以上）でもご利用いただける設計としています。まずは無料試用版で動作確認のうえ、ぜひライセンスをご検討ください。</p>
             </div>
             <div>
-                <img src="SKET-FGX-Open.png" alt="SKET-FGX メイン起動画面" class="hero-screenshot"> <!--[cite: 2] -->
+                <img src="SKET-FGX-Open.png" alt="SKET-FGX メイン起動画面" class="hero-screenshot">
             </div>
         </section>
 
@@ -377,19 +386,19 @@
             <p class="gallery-sub">起動直後の状態から、属性未指定・属性指定での生成結果まで</p>
             <div class="gallery-grid">
                 <div class="gallery-card">
-                    <img src="SKET-FGX-Open.png" alt="アプリ起動時の画面"> <!--[cite: 2] -->
+                    <img src="SKET-FGX-Open.png" alt="アプリ起動時の画面">
                     <div class="caption">1. アプリ起動時（サンプル自動読込状態）</div>
                 </div>
                 <div class="gallery-card">
-                    <img src="SKET-FGX-Result01.png" alt="属性設定をしていない状態での画像生成画面"> <!--[cite: 3] -->
+                    <img src="SKET-FGX-Result01.png" alt="属性設定をしていない状態での画像生成画面">
                     <div class="caption">2. 属性設定なしでの生成例</div>
                 </div>
                 <div class="gallery-card">
-                    <img src="SKET-FGX-Result02.png" alt="属性設定をした状態での画像生成画面"> <!--[cite: 4] -->
+                    <img src="SKET-FGX-Result02.png" alt="属性設定をした状態での画像生成画面">
                     <div class="caption">3. 髪型・髪色などの属性設定を反映した生成例</div>
                 </div>
                 <div class="gallery-card">
-                    <img src="SKET-FGX-Result03.png" alt="背景除去を行った画面"> <!--[cite: 4] -->
+                    <img src="SKET-FGX-Result03.png" alt="背景除去を行った画面">
                     <div class="caption">4. 背景除去を行った画像例</div>
                 </div>
 
@@ -402,27 +411,27 @@
             <p class="gallery-sub">SKET-FGX で生成されたキャラクター画像のサンプル</p>
             <div class="sample-grid">
                 <div class="gallery-card sample-card">
-                    <img src="sample01.png" alt="生成サンプル01"> <!--[cite: 5] -->
+                    <img src="sample01.png" alt="生成サンプル01">
                     <div class="caption">サンプル 01</div>
                 </div>
                 <div class="gallery-card sample-card">
-                    <img src="sample02.png" alt="生成サンプル02"> <!--[cite: 6] -->
+                    <img src="sample02.png" alt="生成サンプル02">
                     <div class="caption">サンプル 02</div>
                 </div>
                 <div class="gallery-card sample-card">
-                    <img src="sample03.png" alt="生成サンプル03"> <!--[cite: 7] -->
+                    <img src="sample03.png" alt="生成サンプル03">
                     <div class="caption">サンプル 03</div>
                 </div>
                 <div class="gallery-card sample-card">
-                    <img src="sample04.png" alt="生成サンプル04"> <!--[cite: 8] -->
+                    <img src="sample04.png" alt="生成サンプル04">
                     <div class="caption">サンプル 04</div>
                 </div>
                 <div class="gallery-card sample-card">
-                    <img src="sample05.png" alt="生成サンプル05"> <!--[cite: 9] -->
+                    <img src="sample05.png" alt="生成サンプル05">
                     <div class="caption">サンプル 05</div>
                 </div>
                 <div class="gallery-card sample-card">
-                    <img src="sample06.png" alt="生成サンプル06"> <!--[cite: 10] -->
+                    <img src="sample06.png" alt="生成サンプル06">
                     <div class="caption">サンプル 06</div>
                 </div>
             </div>
@@ -491,6 +500,7 @@
 
             <div class="cta-buttons">
                 <a href="https://github.com/roseGarden2500/SKET-FGX_LP/releases/download/v1.0.0/SKET-FGX-SETUP.zip" class="btn btn-download">インストーラー本体をダウンロード (.zip)</a>
+                <a href="https://featuregatex.booth.pm/items/9303272" target="_blank" rel="noopener noreferrer" class="btn btn-booth">ライセンスをBOOTHで購入</a>
                 <a href="#" class="btn btn-vector">ライセンスをVectorで購入（準備中）</a>
             </div>
 
